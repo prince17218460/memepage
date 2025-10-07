@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meme Creator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .template-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .template-card:hover {
+            transform: translateY(-5px);
+        }
+        .template-card img {
+            max-width: 100%;
+            height: 200px;
+            object-fit: contain;
+            border-radius: 5px;
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+        }
+        .template-card h3 {
+            margin: 15px 0;
+            color: #333;
+            text-transform: capitalize;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .debug-info {
+            background: #ffeb3b;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .debug-info a {
+            color: #007bff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Choose Your Meme Template</h1>
+    
+    <!-- <div class="debug-info">
+        <a href="/debug" target="_blank">Click here to check if your images are loading correctly</a>
+    </div> -->
+    
+    <div class="templates-grid">
+        <!-- Create your own template card -->
+        <div class="template-card">
+            <div style="height:200px;display:flex;align-items:center;justify-content:center;background:#fafafa;border-radius:5px;border:1px dashed #ddd;">
+                <label for="customUpload" style="cursor:pointer;color:#666;">Upload an image</label>
+            </div>
+            <h3>Create Your Own Template</h3>
+            <input id="customUpload" type="file" accept="image/*" style="display:block;margin:10px auto;">
+            <a href="/edit/custom" class="btn" id="useCustomBtn" style="display:none;">Edit Uploaded Image</a>
+        </div>
+
+        {% for name, template in templates.items() %}
+        <div class="template-card">
+            <img src="{{ url_for('static', filename='templates/' + template.filename) }}" 
+                 alt="{{ name }}"
+                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PHRleHQgeD0iNTAlIiB5PSI2MCUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj57eyB0ZW1wbGF0ZS5maWxlbmFtZSB9fTwvdGV4dD48L3N2Zz4='">
+            <h3>{{ name.replace('_', ' ').title() }}</h3>
+            <a href="{{ url_for('edit_meme', template_name=name) }}" class="btn">
+                Create Meme
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+        const upload = document.getElementById('customUpload');
+        const useBtn = document.getElementById('useCustomBtn');
+        upload.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    sessionStorage.setItem('customTemplateImage', ev.target.result);
+                    useBtn.style.display = 'inline-block';
+                } catch (err) { alert('Failed to store image in browser. Try a smaller file.'); }
+            };
+            reader.readAsDataURL(file);
+        });
+        useBtn.addEventListener('click', () => { window.location.href = '/edit/custom'; });
+    </script>
+</body>
+</html>
